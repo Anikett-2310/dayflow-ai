@@ -19,12 +19,13 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application files
 COPY backend /app
 
-# Expose production port 80
-EXPOSE 80
+# Expose production port 8080
+EXPOSE 8080
 
 # Default environment variables
-ENV PORT=80
+ENV PORT=8080
 ENV HOST=0.0.0.0
 
-# Launch Uvicorn server
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "80"]
+# Launch Uvicorn server dynamically reading PORT and HOST
+CMD ["sh", "-c", "uvicorn app.main:app --host ${HOST:-0.0.0.0} --port ${PORT:-8080}"]
+
