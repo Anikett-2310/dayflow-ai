@@ -1,14 +1,29 @@
 import os
 import logging
 from pathlib import Path
+from dotenv import load_dotenv
+
+# 1. Correct Path: Points directly to backend/.env
+# app/main.py -> parent is app/ -> parent.parent is backend/
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(dotenv_path=BACKEND_DIR / ".env")
+
+# 2. Verify key
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+
+if not GROQ_API_KEY:
+    print("⚠️ WARNING: GROQ_API_KEY is not set in backend/.env!")
+else:
+    print("✅ GROQ_API_KEY successfully loaded.")
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
-from app.models.schedule import ScheduleRequest
-from app.services.groq_service import generate_schedule, generate_schedule_stream
+from app.models.schedule import ScheduleRequest, EditScheduleRequest, ChatRequest
+from app.services.groq_service import generate_schedule, generate_schedule_stream, modify_schedule, conversational_chat
 
 # Production Logging Configuration
 logging.basicConfig(
@@ -17,8 +32,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("dayflow.api")
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-STATIC_DIR = BASE_DIR / "static"
+STATIC_DIR = BACKEND_DIR / "static"
 
 app = FastAPI(
     title="DayFlow AI API",
@@ -26,7 +40,7 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# GZip Compression Middleware (Compress responses >= 1000 bytes)
+# GZip Compression Middleware
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 cors_origins_str = os.getenv("CORS_ORIGINS", "*")
@@ -49,7 +63,6 @@ async def add_security_and_cache_headers(request: Request, call_next):
     response.headers["X-XSS-Protection"] = "1; mode=block"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
 
-    # Static asset caching
     if request.url.path.startswith("/static/"):
         response.headers["Cache-Control"] = "public, max-age=86400"
     elif request.url.path == "/":
@@ -59,7 +72,6 @@ async def add_security_and_cache_headers(request: Request, call_next):
 
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
-
 
 @app.get("/")
 async def home():
@@ -92,7 +104,46 @@ def generate_plan_stream_api(request: ScheduleRequest):
         }
     )
 
+@app.post("/api/edit-plan")
+def edit_plan_api(request: EditScheduleRequest):
+    if not request.instruction or not request.instruction.strip():
+        raise HTTPException(status_code=400, detail="Instruction cannot be empty.")
+    return modify_schedule(
+        instruction=request.instruction,
+        current_schedule=request.current_schedule,
+        selected_date=request.selected_date
+    )
+
+@app.post("/api/chat")
+def chat_api(request: ChatRequest):
+    try:
+        if not request.message or not request.message.strip():
+            raise HTTPException(status_code=400, detail="Message cannot be empty.")
+        return conversational_chat(
+            message=request.message,
+            selected_date=request.selected_date,
+            current_schedule=request.current_schedule,
+            chat_history=request.chat_history,
+            planner_memory=request.planner_memory
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Unhandled exception in /api/chat: {str(e)}", exc_info=True)
+        return {
+            "reply": f"Sorry, I encountered an issue processing that: {str(e)}",
+            "intent": "chat",
+            "confidence": 0.0,
+            "modifications": [],
+            "suggestions": [],
+            "conflicts": [],
+            "error": str(e)
+        }
+
+
+
 if __name__ == "__main__":
+    # pyrefly: ignore [missing-import]
     import uvicorn
     port = int(os.getenv("PORT", 8080))
     host = os.getenv("HOST", "0.0.0.0")
