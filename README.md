@@ -12,7 +12,7 @@
 
 ## 🎯 Why DayFlow AI?
 
-Managing daily schedules manually can be time-consuming and frustrating. Traditional to-do list applications require users to constantly rearrange tasks whenever plans change.
+Managing daily schedules  manually can be time-consuming and frustrating. Traditional to-do list applications require users to constantly rearrange tasks whenever plans change.
 
 **DayFlow AI** solves this by acting as an intelligent conversational planning assistant. Users simply describe their day in natural language, and the AI generates an optimized schedule. Users can continue chatting with the assistant to edit tasks, resolve conflicts, undo changes, and personalize their planning experience without manually editing timelines.
 
