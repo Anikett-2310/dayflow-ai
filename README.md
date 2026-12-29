@@ -1,4 +1,4 @@
-# 🚀 DayFlow AI v2 — Conversational AI Daily Planning Assistant
+# 🚀 DayFlow AI v2 — Conversational AI Daily Planning Assistant 
 
 > Transform natural language into intelligent daily plans with AI.
 
