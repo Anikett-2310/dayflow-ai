@@ -1,0 +1,21 @@
+# AWS Elastic Beanstalk & Docker artifacts
+.elasticbeanstalk/
+.ebignore
+Dockerfile
+Dockerrun.aws.json
+.dockerignore
+docker-compose.yml.bak
+Procfile.bak
+
+# Legacy Next.js prototype
+frontend_old_nextjs/
+
+# Local secrets & untracked duplicates
+backend/.env
+backend/backend/
+
+# Python caches & virtualenvs
+**/__pycache__/
+**/*.pyc
+**/.venv/
+**/venv/

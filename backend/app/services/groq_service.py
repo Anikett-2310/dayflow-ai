@@ -19,6 +19,8 @@ from dotenv import load_dotenv
 BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 load_dotenv(dotenv_path=BACKEND_DIR / ".env")
 
+GROQ_MODEL = "openai/gpt-oss-120b"
+
 def get_groq_client():
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key or not Groq:
@@ -147,7 +149,7 @@ Guidelines:
 
     try:
         response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model=GROQ_MODEL,
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": f"Here are my tasks for today:\n{tasks}"}
@@ -197,7 +199,7 @@ Guidelines:
 
     try:
         response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model=GROQ_MODEL,
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": f"Here are my tasks for today:\n{tasks}"}
@@ -285,7 +287,7 @@ RULES FOR ACCURATE MUTATION:
 
     try:
         response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model=GROQ_MODEL,
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_payload}
@@ -411,7 +413,7 @@ Return ONLY valid JSON matching this exact structure:
 
     try:
         response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model=GROQ_MODEL,
             messages=messages,
             temperature=0.3,
         )
