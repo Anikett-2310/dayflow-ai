@@ -1,177 +1,295 @@
-# DayFlow AI / DayFlow Pro 🚀 — Premium AI Productivity Assistant & Daily Planner
+# DayFlow AI 🚀 — AI-Powered Productivity Assistant
 
-DayFlow AI is a high-performance, AI-powered productivity assistant that transforms unstructured natural language task notes into optimized, category-coded daily timelines using **Groq AI** (`llama-3.3-70b-versatile`) and **FastAPI**.
+DayFlow AI is an AI-powered daily planning assistant that transforms unstructured natural-language task descriptions into organized, category-based daily schedules.
 
-Designed with a modern, glassmorphic UI inspired by **Linear**, **Motion**, **Vercel**, and **Apple**, DayFlow AI helps users master their workday with intelligent task categorization, real-time streaming updates, voice task dictation, subtask checklists, and HTML5 Canvas analytics.
+Powered by **Groq AI (`openai/gpt-oss-120b`)** and **FastAPI**, DayFlow AI helps users plan their day, manage tasks, identify scheduling conflicts, and improve productivity through an interactive planning experience.
+
+The application features a modern glassmorphic interface inspired by Linear, Motion, Vercel, and Apple, with dark and light themes, conversational planning, task checklists, voice input, and productivity analytics.
 
 ---
 
 ## 🌟 Key Features
 
-- ⚡ **Real-Time Progressive Streaming**: Streams AI timeline cards onto the visual timeline token-by-token with typing indicator animation and live status feedback.
-- 🛑 **Cancel Generation (`AbortController`)**: One-click stream cancellation that stops generation cleanly while retaining all task cards rendered up to that point.
-- 🎨 **SaaS Glassmorphic UI**: Dark & Light mode toggle with ambient background glow, floating cards, micro-badges (Priority, Energy, Duration, Break), and category tags.
-- 📊 **Dual HTML5 Canvas Analytics**:
-  - **Category Hours Pie/Donut Chart**: High-DPI Donut chart visualizing time allocation per category (`work`, `study`, `health`, `personal`, `leisure`).
-  - **7-Day Completion Trend Bar Chart**: Historical completion score bar chart.
-- 📅 **Calendar Integrations**:
-  - **Google Calendar Launcher**: One-click web integration.
-  - **iCal Export**: Downloadable `.ics` calendar files for Apple Calendar, Outlook, and desktop clients.
-- 🎙️ **Voice Task Dictation**: Web Speech API dictation to convert spoken tasks into structured prompts.
-- 📋 **Interactive Subtask Checklist**: Expandable task cards with interactive subtask checkboxes saved to `localStorage`.
-- 💾 **LocalStorage Persistence**: Auto-saves schedules, prompt history, themes, and daily productivity scores.
-- 🐳 **Docker & AWS Ready**: Production containerized with `python:3.12-slim` and Uvicorn.
+- ⚡ **AI-Powered Schedule Generation:** Convert natural-language descriptions into structured daily timelines.
+- 💬 **Conversational Planning:** Modify schedules and request changes using natural-language instructions.
+- 🔄 **Server-Sent Events (SSE):** Receive schedule-generation updates through a streaming API.
+- 🛑 **Generation Cancellation:** Uses `AbortController` to cancel ongoing requests.
+- 🧠 **Planner Memory:** Retains relevant planning context to support conversational interactions.
+- 📅 **Multi-Day Planning:** Generate and manage schedules across multiple days.
+- ⚠️ **Conflict Detection:** Identify overlapping tasks and scheduling conflicts.
+- 🎨 **Glassmorphic Interface:** Modern dark and light themes, ambient backgrounds, task cards, priority indicators, and category badges.
+- 📊 **Productivity Analytics:** Visualize category-based time allocation and historical completion trends.
+- 🎙️ **Voice Input:** Use the Web Speech API to dictate planning instructions.
+- 📋 **Interactive Subtasks:** Expand task cards and manage individual checklist items.
+- 💾 **LocalStorage Persistence:** Save schedules, preferences, themes, and planning history in the browser.
+- 📆 **Calendar Integration:** Google Calendar launcher and downloadable iCalendar (`.ics`) exports.
+- ↩️ **Undo Support:** Reverse supported planning changes.
 
 ---
 
 ## 🏗️ Architecture & Tech Stack
 
-```
-                     ┌────────────────────────┐
-                     │   User Browser (UI)    │
-                     │  HTML5 + CSS3 + ES6 JS │
-                     └───────────┬────────────┘
-                                 │
-              POST /api/generate-plan-stream (SSE)
-                                 │
-                                 ▼
-                     ┌────────────────────────┐
-                     │   FastAPI Web Server   │
-                     │   (Python 3.12 + ASGI) │
-                     └───────────┬────────────┘
-                                 │
-                                 ▼
-                     ┌────────────────────────┐
-                     │    Groq AI Service     │
-                     │ (llama-3.3-70b-versatile)
-                     └────────────────────────┘
+```text
+              User Browser
+                   |
+          HTML5 + CSS3 + JavaScript
+                   |
+                   | HTTP / SSE
+                   v
+             FastAPI Backend
+             Python 3.12+
+                   |
+                   v
+              Groq AI API
+          openai/gpt-oss-120b
+                   |
+                   v
+          Structured AI Responses
+                   |
+                   v
+          Interactive Daily Planner
 ```
 
-- **Backend**: FastAPI (Python 3.12), Uvicorn ASGI Server, Pydantic, `groq` SDK
-- **Frontend**: Vanilla HTML5, Vanilla CSS3 (Glassmorphism, Dark/Light Themes), JavaScript (ES6 Fetch API, Web Speech API, LocalStorage)
-- **AI Model**: Groq Llama 3.3 70B Versatile
-- **DevOps**: Docker, Docker Compose, AWS App Runner / Elastic Beanstalk / ECS Fargate compatible
+### Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | HTML5, CSS3, Vanilla JavaScript |
+| Backend | Python 3.12+, FastAPI |
+| AI Provider | Groq API |
+| AI Model | `openai/gpt-oss-120b` |
+| API Communication | REST API, Server-Sent Events |
+| Validation | Pydantic |
+| Persistence | Browser LocalStorage |
+| Voice Input | Web Speech API |
+| Analytics | HTML5 Canvas |
+| Deployment | Vercel |
+| Version Control | Git & GitHub |
+
+---
+
+## 📁 Project Structure
+
+```text
+dayflow-ai/
+│
+├── api/
+│   └── index.py
+│
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   └── services/
+│   │       └── groq_service.py
+│   │
+│   ├── static/
+│   │   ├── index.html
+│   │   ├── app.js
+│   │   └── styles.css
+│   │
+│   └── requirements.txt
+│
+├── requirements.txt
+├── vercel.json
+├── .vercelignore
+└── README.md
+```
 
 ---
 
 ## ⚙️ Environment Variables
 
-Create a `backend/.env` file based on `backend/.env.example`:
+DayFlow AI requires a Groq API key to communicate with the AI model.
 
-| Environment Variable | Required | Description | Default |
-| :--- | :--- | :--- | :--- |
-| `GROQ_API_KEY` | **Yes** | API Key from [Groq Console](https://console.groq.com/) | `None` |
-| `PORT` | No | Server listening port | `8080` |
-| `HOST` | No | Server listening host address | `0.0.0.0` |
-| `CORS_ORIGINS` | No | Allowed CORS origins (comma-separated) | `*` |
+| Variable | Required | Description |
+|---|---|---|
+| `GROQ_API_KEY` | Yes | API key generated from Groq Console |
+| `PORT` | No | Local server port |
+| `HOST` | No | Local server host |
+| `CORS_ORIGINS` | No | Allowed CORS origins |
+
+**Important:** Never commit API keys or `.env` files to GitHub.
+
+### Local Environment Configuration
+
+Create a `.env` file inside the `backend/` directory:
+
+```env
+GROQ_API_KEY=your_groq_api_key
+PORT=8080
+HOST=0.0.0.0
+```
 
 ---
 
 ## 🚀 Local Installation & Execution
 
 ### Prerequisites
-- Python 3.12+ installed
-- Groq API Key
 
-### Setup Instructions
+- Python 3.12+
+- Git
+- A Groq API key
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/your-username/dayflow-ai.git
-   cd dayflow-ai
-   ```
+### 1. Clone the Repository
 
-2. **Set up Python Virtual Environment**:
-   ```bash
-   cd backend
-   python -m venv venv
-   
-   # Windows (PowerShell)
-   .\venv\Scripts\Activate.ps1
-   
-   # macOS / Linux
-   source venv/bin/activate
-   ```
+```bash
+git clone https://github.com/Anikett-2310/dayflow-ai.git
+cd dayflow-ai
+```
 
-3. **Install Dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
+### 2. Create a Virtual Environment
 
-4. **Configure Environment Variables**:
-   Create `backend/.env`:
-   ```env
-   GROQ_API_KEY=gsk_your_actual_groq_api_key_here
-   PORT=8080
-   HOST=0.0.0.0
-   ```
+```bash
+cd backend
+python -m venv venv
+```
 
-5. **Start the FastAPI Dev Server**:
-   ```bash
-   uvicorn app.main:app --reload --port 8080
-   ```
+Activate it on Windows:
 
-6. **Access Application**:
-   - Web App UI: [http://localhost:8080](http://localhost:8080)
-   - Health Check Endpoint: [http://localhost:8080/health](http://localhost:8080/health)
-   - Swagger API Docs: [http://localhost:8080/docs](http://localhost:8080/docs)
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+On macOS/Linux:
+
+```bash
+source venv/bin/activate
+```
+
+### 3. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure Environment Variables
+
+Create `backend/.env` and add your Groq API key.
+
+### 5. Start the Application
+
+From the `backend/` directory:
+
+```bash
+uvicorn app.main:app --reload --port 8080
+```
+
+### 6. Access the Application
+
+| Resource | URL |
+|---|---|
+| Web Application | http://localhost:8080 |
+| Health Check | http://localhost:8080/health |
+| API Documentation | http://localhost:8080/docs |
 
 ---
 
-## 🐳 Docker Deployment Instructions
+## ☁️ Vercel Deployment
 
-### 1. Build Docker Image Locally
+DayFlow AI supports deployment through Vercel using its Python serverless runtime and FastAPI application.
 
-From the root directory:
+### Deployment Configuration
+
+The repository includes:
+
+- `api/index.py` — Vercel entry point for the FastAPI application.
+- `requirements.txt` — Root-level dependency configuration.
+- `vercel.json` — Deployment routing and function configuration.
+- `.vercelignore` — Excludes unnecessary files from deployment.
+
+### Deployment Steps
+
+1. Push the project to GitHub.
+2. Import the repository into [Vercel](https://vercel.com/).
+3. Set the project root directory to `./`.
+4. Configure the project environment variable:
+
+   ```env
+   GROQ_API_KEY=your_groq_api_key
+   ```
+
+5. Add the variable to the Production and Preview environments as required.
+6. Deploy the application.
+7. Verify the application and API endpoints.
+
+### Git Deployment
+
+The deployment configuration is maintained on the `vercel-deployment` branch.
+
+```bash
+git checkout vercel-deployment
+git pull origin vercel-deployment
+```
+
+Push future deployment changes to that branch:
+
+```bash
+git add .
+git commit -m "Update application"
+git push origin vercel-deployment
+```
+
+Vercel can automatically create production deployments when commits are pushed to the configured production branch.
+
+---
+
+## 🐳 Docker Deployment
+
+DayFlow AI also retains Docker support for container-based local deployments.
+
+### Build the Docker Image
+
+From the repository root:
+
 ```bash
 docker build -t dayflow-ai:latest .
 ```
 
-### 2. Run Container
+### Run the Container
 
 ```bash
-docker run -d -p 8080:8080 -e GROQ_API_KEY="gsk_your_groq_api_key_here" --name dayflow_app dayflow-ai:latest
+docker run -d \
+  -p 8080:8080 \
+  -e GROQ_API_KEY="your_groq_api_key" \
+  --name dayflow-app \
+  dayflow-ai:latest
 ```
 
-Open [http://localhost:8080](http://localhost:8080) in your browser.
+Open:
 
-### 3. Run with Docker Compose
-
-```bash
-docker-compose up -d --build
+```text
+http://localhost:8080
 ```
 
 ---
 
-## ☁️ AWS Deployment Instructions
+## 🔐 Security & Configuration
 
-### Option 1: AWS App Runner (Recommended)
+- Store API credentials in environment variables.
+- Never expose Groq API keys in frontend JavaScript.
+- Keep `.env` files out of version control.
+- Validate incoming API requests through Pydantic models.
+- Configure allowed origins appropriately when exposing the API to external clients.
 
-1. Push your repository to GitHub or push the Docker image to **AWS ECR (Elastic Container Registry)**.
-2. In AWS Console, navigate to **AWS App Runner**.
-3. Create Service -> Select **Source Code Repository** (or ECR Container image).
-4. Configure Build:
-   - Port: `8080`
-   - Start Command: `uvicorn app.main:app --host 0.0.0.0 --port 8080`
-5. Set Environment Variables under Configuration:
-   - `GROQ_API_KEY`: `gsk_your_groq_api_key`
-   - `CORS_ORIGINS`: `*`
-   - `PORT`: `8080`
-6. Click **Deploy**. App Runner will provide an auto-scaling SSL URL (`https://xxxx.awsapprunner.com`).
+---
 
-### Option 2: AWS Elastic Beanstalk (Docker Platform)
+## 🔮 Future Enhancements
 
-1. Ensure `Procfile` and `Dockerfile` are present in the root directory.
-2. Run AWS EB CLI:
-   ```bash
-   eb init -p docker dayflow-ai
-   eb create dayflow-env
-   eb setenv GROQ_API_KEY="gsk_your_groq_api_key" PORT="8080"
-   ```
+- Google Calendar two-way synchronization.
+- Cloud-based user accounts and schedule synchronization.
+- Collaborative planning and shared schedules.
+- Advanced AI-based productivity recommendations.
+- Mobile application support.
+- Personalized productivity insights and reporting.
 
 ---
 
 ## 📄 License
 
-MIT License &copy; 2026 DayFlow AI
+MIT License © 2026 DayFlow AI
 
+---
+
+**Built with Python, FastAPI, JavaScript, and Groq AI.**
+
+**GitHub:** [Anikett-2310/dayflow-ai](https://github.com/Anikett-2310/dayflow-ai)
