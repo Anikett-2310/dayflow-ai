@@ -2229,6 +2229,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
     if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z")) {
+      const activeEl = document.activeElement;
+      if (activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA" || activeEl.isContentEditable)) {
+        return;
+      }
       e.preventDefault();
       window.dayflowAPI.undoLastAction();
     }
